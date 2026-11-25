@@ -49,6 +49,9 @@ public final class BalanceChecks {
         require(Balance.PARRY_COOLDOWN_TICKS==20,"Parry cooldown must be one second");
         require(Balance.PARRY_STAGGER_TICKS==40,"Parry must stagger attackers for two seconds");
         require(Balance.parryCounterDamage(8)==2 && Balance.parryCounterDamage(20)==4,"Parry counter damage must stay bounded");
+        require(Balance.bluntArrowDoubleStun(0) && Balance.bluntArrowDoubleStun(0.49f),"Blunt arrows must sometimes make a second stun attempt");
+        require(!Balance.bluntArrowDoubleStun(0.5f) && !Balance.bluntArrowDoubleStun(1),"Blunt arrow double-stun chance must be 50%");
+        require(!Balance.bluntArrowDoubleStun(Float.NaN),"Invalid random rolls must not trigger extra stuns");
         require(glideTicks(2)>glideTicks(1) && glideTicks(1)>glideTicks(0),"Aerodynamics must increase level-glide airtime");
         for(int level=1;level<=20;level++) {
             require(Balance.glideGravityMultiplier(level)>=0.8,"Overleveled Aerodynamics must remain bounded");

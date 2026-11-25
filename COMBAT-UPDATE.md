@@ -73,6 +73,10 @@ Halberds now swing for their primary attack and can disable shields like axes.
 Hold use/right-click for the spear's kinetic secondary attack and animation.
 Their held sprites are larger; the upside-down third-person flip has been reversed. Inventory icons and thrown scale are unchanged.
 
+Blocked battleaxe hits, and both halberd swing and spear-style attacks, make two
+shield-stun attempts, building stun resistance twice as quickly. Blunt arrows
+have a 50% chance to make a second stun attempt, bringing shield-stun slams back.
+
 Use a Storm Core in your main hand with a netherite hammer in your offhand.
 Each core is consumed and has a 5% chance to awaken the hammer. Success grants
 Throwable I, Channeling I, Loyalty III and Riptide III together.

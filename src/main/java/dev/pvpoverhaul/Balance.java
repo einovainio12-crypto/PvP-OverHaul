@@ -6,6 +6,7 @@ public final class Balance {
     public static final double LOCK_RANGE=24, LOCK_CONE=0.985;
     public static final double DEAD_EYE_DAMAGE=1.05;
     public static final float DEAD_EYE_SPREAD=0.60f;
+    public static final float BLUNT_ARROW_DOUBLE_STUN_CHANCE=0.5f;
     public static final double BOOST_SPEED_CAP=2.4;
     public static final int BOOST_DURABILITY_COST=3;
     public static final double OVERLOAD_STRENGTH=1.5, OVERLOAD_SPEED_CAP=3.0;
@@ -25,6 +26,9 @@ public final class Balance {
     public static int bowDrawTicks(int rank) { return switch(rank) { case 3->10;case 4->26;case 5->30;default->20; }; }
     public static int crossbowDrawTicks(int rank) { return switch(rank) { case 3->16;case 4->32;case 5->40;default->25; }; }
     public static int shieldStunHits(int rank) { return rank>=5?4:rank>=4?3:rank>=2?2:1; }
+    public static boolean bluntArrowDoubleStun(float roll) {
+        return Float.isFinite(roll) && roll>=0 && roll<BLUNT_ARROW_DOUBLE_STUN_CHANCE;
+    }
     public static float firstJumpMultiplier(int level) { return level>=2?1.25f:1f; }
     public static float thrownSharpnessBonus(int level) { return level<=0?0:0.5f+0.5f*level; }
     public static int boostCooldown(int level,int aerodynamics) {

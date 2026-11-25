@@ -9,6 +9,7 @@ import net.minecraft.world.*;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
@@ -16,7 +17,13 @@ public final class Arsenal {
     private static boolean secondary;
     public static void initialize() {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((target,source,base,taken,blocked)->{
-            if(!secondary&&!blocked&&taken>0&&source.getEntity() instanceof Player p&&source.getDirectEntity()==p)hit(p,target,p.getMainHandItem());
+            if(source.getEntity() instanceof Player p) {
+                boolean directAttack=source.getDirectEntity()==p;
+                boolean halberdAttack="halberd".equals(ModItems.KINDS.get(p.getMainHandItem().getItem()))
+                    && !(source.getDirectEntity() instanceof Projectile);
+                if(!secondary&&blocked&&(directAttack||halberdAttack)) Combat.weaponShieldStun(p,target);
+                if(!secondary&&directAttack&&!blocked&&taken>0)hit(p,target,p.getMainHandItem());
+            }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((victim,source)->{
             if(source.getEntity() instanceof Player&&victim instanceof net.minecraft.world.entity.monster.Monster&&victim.getRandom().nextFloat()<.05f)

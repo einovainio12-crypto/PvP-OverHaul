@@ -40,9 +40,25 @@ public final class Combat {
             Vec3 incoming=arrow.position().subtract(living.position()).normalize();
             if (living.getLookAngle().dot(incoming)>0) {
                 ItemStack shield=living.getUseItem(); BlocksAttacks blocks=shield.get(DataComponents.BLOCKS_ATTACKS);
-                if (blocks!=null) blocks.disable(level,living,2f,shield);
+                if (blocks!=null) {
+                    blocks.disable(level,living,2f,shield);
+                    if (Balance.bluntArrowDoubleStun(living.getRandom().nextFloat()))
+                        blocks.disable(level,living,2f,shield);
+                }
             }
         }
+    }
+    /** Vanilla axes already make one attempt; halberds need both attempts supplied here. */
+    public static void weaponShieldStun(Player attacker,LivingEntity defender) {
+        ItemStack weapon=attacker.getMainHandItem();
+        int extraAttempts=ModItems.isBattleaxe(weapon)?1
+            :"halberd".equals(ModItems.KINDS.get(weapon.getItem()))?2:0;
+        if(extraAttempts==0 || !(defender.level() instanceof ServerLevel level)) return;
+        ItemStack shield=defender.getItemBlockingWith();
+        if(shield==null || shield.isEmpty()) return;
+        BlocksAttacks blocks=shield.get(DataComponents.BLOCKS_ATTACKS);
+        if(blocks==null) return;
+        for(int i=0;i<extraAttempts;i++) blocks.disable(level,defender,2f,shield);
     }
     public static void arrowAfterHit(AbstractArrow arrow,EntityHitResult hit) {
         if (!(arrow.level() instanceof ServerLevel level) || !(arrow.getPickupItemStackOrigin().getItem() instanceof TierArrowItem item)) return;
