@@ -86,12 +86,10 @@ public final class Skills {
                 if (coolingDown(p,now,s.nextBoost,label)) return;
                 int cost=overload?Balance.overloadCost(elytra.getMaxDamage()):Balance.BOOST_DURABILITY_COST;
                 if (elytra.getMaxDamage()-elytra.getDamageValue()<=cost+1) { message(p,label+" needs more than "+(cost+1)+" durability remaining.");return; }
-                Vec3 velocity=p.getDeltaMovement(),direction=p.getLookAngle();
-                double amount=overload?Balance.allowedImpulse(velocity.x,velocity.y,velocity.z,direction.x,direction.y,direction.z,Balance.OVERLOAD_STRENGTH,Balance.OVERLOAD_SPEED_CAP)
-                    :Balance.allowedBoostImpulse(velocity.x,velocity.y,velocity.z,direction.x,direction.y,direction.z,enchantment,0);
+                double amount=boostAmount(p,overload,enchantment);
                 if (amount<1e-6) { message(p,label+" speed limit reached.");return; }
                 s.nextBoost=now+(overload?Balance.OVERLOAD_COOLDOWN:Balance.boostCooldown(enchantment,0));
-                impulse(p,direction.normalize().scale(amount));
+                impulse(p,p.getLookAngle().normalize().scale(amount));
                 // Overload's exact half-maximum cost is intentional; Unbreaking does not discount it.
                 if(overload) elytra.setDamageValue(elytra.getDamageValue()+cost);
                 else elytra.hurtAndBreak(cost,p,EquipmentSlot.CHEST);
@@ -107,6 +105,85 @@ public final class Skills {
                 // Preserve accumulated fall distance so this cannot silently erase falling damage or smash setups.
             }
         }
+    }
+    public static boolean setBotTargetLock(ServerPlayer p,LivingEntity target) {
+        if(target==null || !p.isAlive() || p.isSpectator() || !validTarget(p,target,false)
+            || p.distanceToSqr(target)>Balance.LOCK_RANGE*Balance.LOCK_RANGE || !hasSkillFood(p)) {
+            clearBotTargetLock(p);
+            return false;
+        }
+        ItemStack held=rangedWeapon(p);
+        if(!canTargetLock(held)) {
+            clearBotTargetLock(p);
+            return false;
+        }
+        State s=state(p);
+        if(s.target!=null && !s.target.equals(target.getUUID()))clearLock(p,s);
+        if(s.target==null) {
+            long now=p.level().getGameTime();
+            if(now<s.nextLock)return false;
+            p.causeFoodExhaustion(1f);
+            s.target=target.getUUID();
+            s.lockUntil=Long.MAX_VALUE;
+            s.nextLock=now+Balance.LOCK_COOLDOWN;
+        }
+        s.lockWeapon=held.getItem();
+        s.tracked=held;
+        return true;
+    }
+    public static void clearBotTargetLock(ServerPlayer p) {
+        State s=STATES.get(p.getUUID());
+        if(s!=null)clearLock(p,s);
+    }
+    public static boolean fireDeadEyeForBot(ServerPlayer p,LivingEntity target) {
+        if(target==null || !p.isAlive() || p.isSpectator() || p.isUsingItem()
+            || !(target instanceof Player || target instanceof net.minecraft.world.entity.monster.Enemy)
+            || !validTarget(p,target,false) || p.distanceToSqr(target)>Balance.LOCK_RANGE*Balance.LOCK_RANGE)
+            return false;
+        ItemStack held=rangedWeapon(p);
+        Tier tier=skillTier(held);
+        if(tier==null || !tier.deadEye())return false;
+        State s=state(p);
+        tickBurst(p,s);
+        long now=p.level().getGameTime();
+        if(!s.burst.isEmpty() || now<s.nextDead)return false;
+        s.burst.add(target.getUUID());
+        p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(Balance.LOCK_RANGE),
+            e->e!=target && (e instanceof Player || e instanceof net.minecraft.world.entity.monster.Enemy) && validTarget(p,e,false))
+            .stream().sorted(Comparator.comparingDouble(p::distanceToSqr)).limit(2).forEach(e->s.burst.add(e.getUUID()));
+        s.burstWeapon=held;
+        s.nextBurst=now;
+        s.nextDead=now+Balance.DEAD_EYE_COOLDOWN;
+        tickBurst(p,s);
+        return true;
+    }
+    public static boolean activateBotSkill(ServerPlayer p,int action) {
+        State s=state(p);
+        if(action==SkillPayload.DOUBLE_JUMP) {
+            if(p.onGround() || s.airborneTicks<3 || s.jumped || p.isFallFlying() || p.isPassenger()
+                || p.isInWater() || p.getAbilities().flying) return false;
+            int level=Enchantments.level(p,p.getItemBySlot(EquipmentSlot.FEET),"double_jump");
+            if(level==0 || Enchantments.level(p,p.getItemBySlot(EquipmentSlot.FEET),"speed")>0)return false;
+            activate(p,action);
+            return s.jumped;
+        }
+        if(action!=SkillPayload.BOOST && action!=SkillPayload.OVERLOAD)return false;
+        long now=p.level().getGameTime();
+        if(now<s.nextBoost)return false;
+        ItemStack elytra=p.getItemBySlot(EquipmentSlot.CHEST);
+        boolean overload=action==SkillPayload.OVERLOAD || Enchantments.level(p,elytra,"overload")>0;
+        int level=Enchantments.level(p,elytra,overload?"overload":"boost");
+        if(!elytra.is(Items.ELYTRA) || level==0 || !p.isFallFlying() || p.isPassenger() || p.getAbilities().flying)return false;
+        int cost=overload?Balance.overloadCost(elytra.getMaxDamage()):Balance.BOOST_DURABILITY_COST;
+        if(elytra.getMaxDamage()-elytra.getDamageValue()<=cost+1 || boostAmount(p,overload,level)<1e-6)return false;
+        activate(p,action);
+        return s.nextBoost>now;
+    }
+    private static double boostAmount(ServerPlayer p,boolean overload,int level) {
+        Vec3 velocity=p.getDeltaMovement(),direction=p.getLookAngle();
+        return overload
+            ? Balance.allowedImpulse(velocity.x,velocity.y,velocity.z,direction.x,direction.y,direction.z,Balance.OVERLOAD_STRENGTH,Balance.OVERLOAD_SPEED_CAP)
+            : Balance.allowedBoostImpulse(velocity.x,velocity.y,velocity.z,direction.x,direction.y,direction.z,level,0);
     }
     private static void message(ServerPlayer p,String text) { p.sendOverlayMessage(Component.literal(text)); }
     public static Vec3 poleImpulse(Vec3 look,int level) {
@@ -176,7 +253,7 @@ public final class Skills {
         if(s.burst.isEmpty()||p.level().getGameTime()<s.nextBurst)return;
         if(rangedWeapon(p)!=s.burstWeapon||s.burstWeapon.isEmpty()||!p.isAlive()||p.isSpectator()){s.burst.clear();return;}
         Entity e=p.level().getEntity(s.burst.removeFirst());s.nextBurst=p.level().getGameTime()+2;
-        if(!(e instanceof LivingEntity target)||!validTarget(p,target,true))return;
+        if(!(e instanceof LivingEntity target)||!validTarget(p,target,false))return;
         s.shootingTarget=target;
         try{
             var hand=p.getMainHandItem()==s.burstWeapon?net.minecraft.world.InteractionHand.MAIN_HAND:net.minecraft.world.InteractionHand.OFF_HAND;

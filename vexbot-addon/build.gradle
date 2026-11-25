@@ -1,0 +1,56 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = 'pvp-plus-vexbot'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation project(':')
+    implementation 'maven.modrinth:vexbot:3.2.5+mc26.3'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', project.minecraft_version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version, 'minecraft_version': project.minecraft_version
+    }
+}
+
+tasks.register('vexbotCompatibilityChecks', JavaExec) {
+    group = 'verification'
+    description = 'Runs focused PvP+ and VexBot weapon classification checks.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.pvpoverhaul.vexbot.VexBotCompatibilityChecks'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('vexbotCompatibilityChecks')
+}
+
+tasks.named('test', org.gradle.api.tasks.testing.Test).configure {
+    failOnNoDiscoveredTests.set(false)
+}

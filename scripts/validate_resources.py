@@ -76,7 +76,14 @@ for item in ['netherite_hammer','siftite_hammer']:
  if entity not in trident_projectiles:error(f'Missing registered projectile {entity} from trident_projectiles')
 if set(throwable.get('exclusive_set',[]))!={'minecraft:lunge','pvpplus:pole_jump'}:error('Throwable must exclude Lunge and Pole Jump')
 if pole.get('exclusive_set')!=['pvpplus:throwable']:error('Pole Jump must allow Lunge and exclude Throwable')
-if 'pvpplus:throwable' in parsed.get('data/minecraft/enchantment/loyalty.json',{}).get('exclusive_set',[]):error('Loyalty must allow Throwable')
+loyalty=parsed.get('data/minecraft/enchantment/loyalty.json',{})
+loyalty_weapons=parsed.get(f'data/{ns}/tags/item/loyalty_weapons.json',{}).get('values',[])
+if '#pvpplus:knives' not in loyalty_weapons or loyalty.get('supported_items')!='#pvpplus:loyalty_weapons':
+ error('Loyalty must support PvP+ knives')
+if 'pvpplus:throwable' in loyalty.get('exclusive_set',[]):error('Loyalty must allow Throwable')
+durability_items=parsed.get('data/minecraft/tags/item/enchantable/durability.json',{}).get('values',[])
+if any(isinstance(item,str) and item.endswith('_knife') for item in durability_items):
+ error('Non-damageable throwing knives must not use durability enchantments')
 speed=parsed.get(f'data/{ns}/enchantment/speed.json',{})
 double_jump=parsed.get(f'data/{ns}/enchantment/double_jump.json',{})
 if speed.get('exclusive_set')!=['pvpplus:double_jump'] or double_jump.get('exclusive_set')!=['pvpplus:speed']:error('Boot mobility enchantments must be mutually exclusive')

@@ -109,8 +109,9 @@ tag(MOD,'elytra',['minecraft:elytra'])
 tag(MOD,'loyalty_weapons',['minecraft:trident','#pvpplus:throwable_weapons','#pvpplus:knives'])
 tag('minecraft','arrows',[f'{MOD}:{a}' for a in AMMO])
 # Native spear items, recipes and models are reused without registering duplicates.
+durability_items=[item for item in items if not item.endswith('_knife')]
 for enchant,values in {
- 'bow':bykind('bow'),'crossbow':bykind('crossbow'),'durability':items,
+ 'bow':bykind('bow'),'crossbow':bykind('crossbow'),'durability':durability_items,
  'weapon':bykind('knife')+['#minecraft:spears']+bykind('battleaxe'),
  'melee_weapon':bykind('knife')+['#minecraft:spears']+bykind('battleaxe'),
  'sharp_weapon':bykind('knife')+['#minecraft:spears']+bykind('battleaxe'),

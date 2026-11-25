@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.pvpoverhaul.vexbot.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ItemEvaluatorMixin",
+    "SwordPvpControllerMixin",
+    "WeaponSelectorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

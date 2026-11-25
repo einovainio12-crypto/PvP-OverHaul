@@ -32,6 +32,11 @@ download the JAR artifact. The regular JAR is named like
 ## What's included
 
 - Wood through netherite bows, crossbows, knives, battleaxes and shields
+- Knives stack to 8; throwing one consumes one knife from the stack. They no
+  longer have individual durability, but remain enchantable; durability
+  enchantments do not apply.
+- Loyalty-enchanted throwing knives return to their original slot and rejoin a
+  matching stack when there is room.
 - Native spears, plus Throwable and Pole Jump enchantments
 - Halberds, hammers, scythes and flails
 - Custom arrows, grappling arrows and a slingshot
@@ -72,6 +77,8 @@ The repository has a Gradle wrapper, so you do not need to install Gradle.
 ```
 
 The JARs will be written to `build/libs`.
+The optional VexBot addon is built at `vexbot-addon/build/libs` and included in
+the GitHub Actions build artifact.
 
 For a client or local server:
 
@@ -105,6 +112,19 @@ separate from their generated resources.
 This is a work in progress. PvP+ hooks combat, enchantments, projectiles,
 rendering and Elytra movement in several places, and those interactions need
 real multiplayer testing.
+
+### VexBot
+
+For VexBot 3.2.5+mc26.3, build and install the separate
+`pvp-plus-vexbot` JAR alongside PvP+ and VexBot on the server. Clients do not
+need this addon. It enables VexBot to select PvP+ weapons and shields and to use
+Target Lock, Dead Eye, Elytra Boost/Overload and Double Jump. Loyalty-enchanted
+throwing knives return to their original inventory slot and rejoin a matching
+stack when it has room.
+
+The addon uses version-specific VexBot mixins and is pinned to that exact
+VexBot release; do not install it with other VexBot versions. Slingshot and
+manually thrown-weapon decision-making are not added to VexBot's combat AI.
 
 A few known expectations:
 

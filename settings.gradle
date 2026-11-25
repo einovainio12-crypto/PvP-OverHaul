@@ -6,3 +6,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'pvp-plus'
+include 'vexbot-addon'

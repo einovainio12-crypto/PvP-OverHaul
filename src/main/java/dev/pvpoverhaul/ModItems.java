@@ -41,6 +41,10 @@ public final class ModItems {
             .repairable(t.material.repairItems());
         return (t==Tier.NETHERITE || CompatMaterials.fireproof(t.id)) ? p.fireResistant() : p;
     }
+    private static Item.Properties stackableKnife(Tier t) {
+        Item.Properties p=new Item.Properties().stacksTo(8).enchantable(t.material.enchantmentValue());
+        return (t==Tier.NETHERITE || CompatMaterials.fireproof(t.id)) ? p.fireResistant() : p;
+    }
     private static ItemAttributeModifiers melee(double damage, double speed, double reach) {
         var builder=ItemAttributeModifiers.builder()
             .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,damage-1,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
@@ -71,7 +75,7 @@ public final class ModItems {
                 BOWS.put(t,tiered(t,"bow",base(t).durability(t.rangedDurability()),p->new TierBowItem(p,t)));
                 CROSSBOWS.put(t,tiered(t,"crossbow",base(t).durability(t.rangedDurability()).component(DataComponents.CHARGED_PROJECTILES,ChargedProjectiles.EMPTY),p->new TierCrossbowItem(p,t)));
             }
-            KNIVES.put(t,tiered(t,"knife",base(t).attributes(melee(3+t.rank,3.2,-1))
+            KNIVES.put(t,tiered(t,"knife",stackableKnife(t).attributes(melee(3+t.rank,3.2,-1))
                 .component(DataComponents.WEAPON,new Weapon(1)),Item::new));
             // Extend the existing game item instead of registering a second spear per material.
             Item spear=switch(t) {
@@ -98,9 +102,8 @@ public final class ModItems {
             .durability(ToolMaterial.STONE.durability()).enchantable(ToolMaterial.STONE.enchantmentValue())
             .repairable(ToolMaterial.STONE.repairItems()).axe(ToolMaterial.STONE,8,-3.2f)
             .component(DataComponents.WEAPON,new Weapon(1,5.0f)),Item::new);
-        STONE_KNIFE=register("stone_knife",new Item.Properties()
-            .durability(ToolMaterial.STONE.durability()).enchantable(ToolMaterial.STONE.enchantmentValue())
-            .repairable(ToolMaterial.STONE.repairItems()).attributes(melee(4,3.2,-1))
+        STONE_KNIFE=register("stone_knife",new Item.Properties().stacksTo(8)
+            .enchantable(ToolMaterial.STONE.enchantmentValue()).attributes(melee(4,3.2,-1))
             .component(DataComponents.WEAPON,new Weapon(1)),Item::new);
         for(String material:new String[]{"wood","stone","copper","iron","gold","diamond","netherite","brass","zinc","bronze","steel","silver","lead","siftite","netherite_iron","netherite_gold","netherite_emerald","netherite_diamond","rose_gold","enderite"}) {
             Tier tier=Arrays.stream(Tier.values()).filter(t->t.id.equals(material)).findFirst().orElse(null);
