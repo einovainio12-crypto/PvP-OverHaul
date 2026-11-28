@@ -46,13 +46,29 @@ def extend(g):
  vanilla=json.loads((pathlib.Path(__file__).parent/'arsenal_vanilla_enchants.json').read_text())
  for n in ['flame','channeling','riptide']:
   d=vanilla[n]
+  if n=='channeling':
+   d['max_level']=3
+   d['effects']={}
   if n=='channeling':d=json.loads(json.dumps(d).replace('\"minecraft:trident\"','\"#pvpplus:trident_projectiles\"'))
   tag(ns,n+'_supported',[d['supported_items'],'#pvpplus:knives'] if n=='flame' else [d['supported_items'],'#pvpplus:storm_hammer']);d['supported_items']='#pvpplus:'+n+'_supported';write('data/minecraft/enchantment/'+n+'.json',d)
+ punch={
+  'anvil_cost':4,'description':{'translate':'enchantment.minecraft.punch'},
+  'effects':{'minecraft:knockback':[{'effect':{'type':'minecraft:add','value':linear(1,1)},
+   'requirements':{'type':'minecraft:entity_properties','entity':'direct_attacker',
+    'predicate':{'minecraft:entity_type':'#pvpplus:punch_projectiles'}}}]},
+  'max_cost':{'base':37,'per_level_above_first':20},'max_level':2,
+  'min_cost':{'base':12,'per_level_above_first':20},'slots':['mainhand'],
+  'supported_items':'#pvpplus:punch_supported','weight':2
+ }
+ tag(ns,'punch_supported',['#minecraft:enchantable/bow','#minecraft:enchantable/trident'])
+ write('data/minecraft/enchantment/punch.json',punch)
  for path in ['in_enchanting_table','tradeable','on_random_loot','on_traded_equipment']:
   p=root/f'data/minecraft/tags/enchantment/{path}.json';d=json.loads(p.read_text());d['values'] += [ns+':'+n for n in ['ice_aspect','leeching','chaining','stunning']];write(p.relative_to(root),d)
 
  # Projectile predicates must include the new entity ID, not only minecraft:trident.
  write('data/pvpplus/tags/entity_type/trident_projectiles.json',{'replace':False,'values':['minecraft:trident','pvpplus:thrown_pvpplus_netherite_hammer','pvpplus:thrown_pvpplus_siftite_hammer']})
+ write('data/pvpplus/tags/entity_type/punch_projectiles.json',{'replace':False,'values':['#minecraft:arrows','#pvpplus:trident_projectiles']})
+ write('data/pvpplus/tags/entity_type/thrown_projectiles.json',{'replace':False,'values':['#minecraft:arrows','#pvpplus:trident_projectiles']})
 
  p=root/'data/minecraft/tags/item/arrows.json';d=json.loads(p.read_text());d['values'].append('pvpplus:ice_arrow');write(p.relative_to(root),d)
 

@@ -8,10 +8,11 @@ public interface ThrownItemVisual {
     ItemStack pvp$getVisualItem();
     static float modelPitchOffset(ItemStack stack) {
         // Native spear sprites point upper-left; knives/axes point upper-right.
-        return ModItems.isSpear(stack)||isHalberd(stack)?-135f:-45f;
+        return stack.getItem() instanceof net.minecraft.world.item.TridentItem||ModItems.isSpear(stack)||isHalberd(stack)?-135f:-45f;
     }
     static boolean usesItemModel(ItemStack stack) {
-        return !stack.isEmpty() && (ModItems.KINDS.containsKey(stack.getItem()) || ModItems.isKnife(stack) || ModItems.isBattleaxe(stack)
+        return !stack.isEmpty() && (stack.getItem() instanceof net.minecraft.world.item.TridentItem
+            || ModItems.KINDS.containsKey(stack.getItem()) || ModItems.isKnife(stack) || ModItems.isBattleaxe(stack)
             || stack.is(ItemTags.AXES) || ModItems.isSpear(stack) || Enchantments.level(stack,"throwable")>0);
     }
     static boolean spins(ItemStack stack) { return ModItems.isBattleaxe(stack) || stack.is(ItemTags.AXES) || java.util.List.of("hammer","flail").contains(ModItems.KINDS.getOrDefault(stack.getItem(),"")); }

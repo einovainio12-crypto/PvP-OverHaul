@@ -106,7 +106,13 @@ for kind in ['knives','spears','battleaxes','shields']:
  singular={'knives':'knife','battleaxes':'battleaxe','shields':'shield'}.get(kind);tag(MOD,kind,bykind(singular) if singular else ['#minecraft:spears'])
 tag(MOD,'throwable_weapons',['#pvpplus:spears','#pvpplus:battleaxes','#minecraft:axes','#minecraft:spears'])
 tag(MOD,'elytra',['minecraft:elytra'])
-tag(MOD,'loyalty_weapons',['minecraft:trident','#pvpplus:throwable_weapons','#pvpplus:knives'])
+tag(MOD,'loyalty_weapons',['minecraft:trident','#minecraft:enchantable/trident','#pvpplus:throwable_weapons','#pvpplus:knives'])
+tag(MOD,'hellfork_enchantable',['pvpplus:hellfork'])
+tag(MOD,'impaling_supported',['#minecraft:enchantable/trident'])
+tag(MOD,'smite_supported',['#minecraft:enchantable/weapon','#minecraft:enchantable/trident'])
+tag(MOD,'bane_of_arthropods_supported',['#minecraft:enchantable/weapon','#minecraft:enchantable/trident'])
+tag(MOD,'breach_supported',['#minecraft:enchantable/mace','#minecraft:enchantable/trident'])
+tag(MOD,'sharpness_supported',['#minecraft:enchantable/sharp_weapon','#minecraft:enchantable/trident'])
 tag('minecraft','arrows',[f'{MOD}:{a}' for a in AMMO])
 # Native spear items, recipes and models are reused without registering duplicates.
 durability_items=[item for item in items if not item.endswith('_knife')]
@@ -131,13 +137,15 @@ ench('overload','#pvpplus:elytra',['chest'],1,weight=1)
 ench('aerodynamics','#pvpplus:elytra',['chest'],2)
 ench('cleaving','#pvpplus:battleaxes',['mainhand'],3,{'minecraft:damage':[{'effect':{'type':'minecraft:add','value':linear(1,1)}}]},'#minecraft:exclusive_set/damage')
 ench('impact','#pvpplus:battleaxes',['mainhand'],2,{'minecraft:knockback':[{'effect':{'type':'minecraft:add','value':linear(.5,.5)}}]})
+ench('soul_fire','#pvpplus:hellfork_enchantable',['mainhand'])
 # Patch only the supported-items and one mutual exclusion field of the 26.3 vanilla definitions.
 loyalty={'anvil_cost':2,'description':{'translate':'enchantment.minecraft.loyalty'},'effects':{'minecraft:trident_return_acceleration':[{'effect':{'type':'minecraft:add','value':linear(1,1)}}]},'max_cost':{'base':50,'per_level_above_first':0},'max_level':3,'min_cost':{'base':12,'per_level_above_first':7},'slots':['mainhand'],'supported_items':'#pvpplus:loyalty_weapons','weight':5}
 write('data/minecraft/enchantment/loyalty.json',loyalty)
 # Compatibility checks both enchantments' exclusive sets; Lunge's original effects stay intact.
 for path in ['in_enchanting_table','tradeable','on_random_loot','on_traded_equipment']:
- write(f'data/minecraft/tags/enchantment/{path}.json',{'replace':False,'values':[f'{MOD}:{n}' for n in ['throwable','pole_jump','double_jump','speed','boost','overload','aerodynamics','cleaving','impact']]})
-write('data/minecraft/tags/enchantment/exclusive_set/damage.json',{'replace':False,'values':['pvpplus:cleaving']})
+ write(f'data/minecraft/tags/enchantment/{path}.json',{'replace':False,'values':[f'{MOD}:{n}' for n in ['throwable','pole_jump','double_jump','speed','boost','overload','aerodynamics','cleaving','impact','soul_fire']]})
+write('data/minecraft/tags/enchantment/exclusive_set/damage.json',{'replace':False,'values':['minecraft:smite','minecraft:bane_of_arthropods','minecraft:impaling','minecraft:density','minecraft:breach','pvpplus:cleaving']})
+write('data/minecraft/tags/enchantment/exclusive_set/riptide.json',{'replace':True,'values':['minecraft:loyalty']})
 for key,title in {'zoom':'Zoom (hold)','target_lock':'Target Lock','dead_eye':'Dead Eye','boost':'Elytra Boost','overload':'Elytra Overload','quiver':'Quiver Arrow Wheel','sheath_swap':'Swap Sheathed Weapon'}.items():LANG[f'key.{MOD}.{key}']=title
 LANG['container.pvpplus.fletching']='Fletching Table'
 LANG['container.pvpplus.quiver']='Quiver'
@@ -174,5 +182,18 @@ from punchy_resources import extend as extend_punchy
 extend_punchy(globals())
 from ecosystem_resources import extend as extend_ecosystem
 extend_ecosystem(globals())
+# Exclude these enchantments from enchanting tables while retaining their
+# ordinary loot, trading, and anvil availability.
+non_treasure=[
+ 'minecraft:protection','minecraft:fire_protection','minecraft:feather_falling','minecraft:blast_protection',
+ 'minecraft:projectile_protection','minecraft:respiration','minecraft:aqua_affinity','minecraft:thorns',
+ 'minecraft:depth_strider','minecraft:sharpness','minecraft:knockback','minecraft:fire_aspect','minecraft:looting',
+ 'minecraft:sweeping_edge','minecraft:efficiency','minecraft:silk_touch','minecraft:unbreaking','minecraft:fortune',
+ 'minecraft:power','minecraft:punch','minecraft:flame','minecraft:infinity','minecraft:luck_of_the_sea','minecraft:lure',
+ 'minecraft:loyalty','minecraft:impaling','minecraft:riptide','minecraft:channeling','minecraft:multishot','minecraft:quick_charge',
+ 'minecraft:piercing','minecraft:density','minecraft:lunge'
+]
+non_treasure.extend(json.loads((ROOT/'data/minecraft/tags/enchantment/in_enchanting_table.json').read_text()).get('values',[]))
+write('data/minecraft/tags/enchantment/non_treasure.json',{'replace':True,'values':non_treasure})
 write(f'assets/{MOD}/lang/en_us.json',LANG)
 print('Generated',len(list((ROOT/f'assets/{MOD}/items').glob('*.json'))),'item definitions and recipes/models/enchantments.')

@@ -76,6 +76,10 @@ public final class Combat {
     public static float thrownDamage(AbstractArrow projectile,float vanilla) {
         ItemStack weapon=projectile.getPickupItemStackOrigin();
         float base=thrownBaseDamage(weapon,vanilla);
+        if(weapon.getItem() instanceof TridentItem) {
+            return base+(projectile instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident trident
+                ?TridentCombat.thrownDamage(trident,0):0);
+        }
         return base+Balance.thrownSharpnessBonus(Enchantments.level(weapon,"minecraft:sharpness"));
     }
     public static float thrownBaseDamage(ItemStack weapon,float vanilla) {

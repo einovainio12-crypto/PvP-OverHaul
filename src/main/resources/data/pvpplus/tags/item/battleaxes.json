@@ -20,6 +20,18 @@
     "pvpplus:netherite_emerald_battleaxe",
     "pvpplus:netherite_diamond_battleaxe",
     "pvpplus:rose_gold_battleaxe",
-    "pvpplus:enderite_battleaxe"
+    "pvpplus:enderite_battleaxe",
+    {
+      "id": "pvpplusores:vibranium_battleaxe",
+      "required": false
+    },
+    {
+      "id": "pvpplusores:vulpus_battleaxe",
+      "required": false
+    },
+    {
+      "id": "pvpplusores:enderium_battleaxe",
+      "required": false
+    }
   ]
 }

@@ -81,6 +81,15 @@ loyalty_weapons=parsed.get(f'data/{ns}/tags/item/loyalty_weapons.json',{}).get('
 if '#pvpplus:knives' not in loyalty_weapons or loyalty.get('supported_items')!='#pvpplus:loyalty_weapons':
  error('Loyalty must support PvP+ knives')
 if 'pvpplus:throwable' in loyalty.get('exclusive_set',[]):error('Loyalty must allow Throwable')
+non_treasure=parsed.get(f'data/{ns}/tags/enchantment/non_treasure.json',{}).get('values',[])
+if any(f'minecraft:{name}' in non_treasure for name in ['smite','bane_of_arthropods','breach']):
+ error('Smite, Bane of Arthropods and Breach must stay out of enchanting tables')
+if 'minecraft:impaling' not in non_treasure:error('Impaling must remain available in enchanting tables')
+damage_exclusive=parsed.get('data/minecraft/tags/enchantment/exclusive_set/damage.json',{}).get('values',[])
+if any(f'minecraft:{name}' not in damage_exclusive for name in ['smite','bane_of_arthropods','impaling','density','breach']):
+ error('The trident and smash damage enchantments must share the damage exclusive set')
+riptide_exclusive=parsed.get('data/minecraft/tags/enchantment/exclusive_set/riptide.json',{}).get('values',[])
+if riptide_exclusive!=['minecraft:loyalty']:error('Riptide must only exclude Loyalty')
 durability_items=parsed.get('data/minecraft/tags/item/enchantable/durability.json',{}).get('values',[])
 if any(isinstance(item,str) and item.endswith('_knife') for item in durability_items):
  error('Non-damageable throwing knives must not use durability enchantments')
