@@ -81,7 +81,7 @@ loyalty_weapons=parsed.get(f'data/{ns}/tags/item/loyalty_weapons.json',{}).get('
 if '#pvpplus:knives' not in loyalty_weapons or loyalty.get('supported_items')!='#pvpplus:loyalty_weapons':
  error('Loyalty must support PvP+ knives')
 if 'pvpplus:throwable' in loyalty.get('exclusive_set',[]):error('Loyalty must allow Throwable')
-non_treasure=parsed.get(f'data/{ns}/tags/enchantment/non_treasure.json',{}).get('values',[])
+non_treasure=parsed.get('data/minecraft/tags/enchantment/non_treasure.json',{}).get('values',[])
 if any(f'minecraft:{name}' in non_treasure for name in ['smite','bane_of_arthropods','breach']):
  error('Smite, Bane of Arthropods and Breach must stay out of enchanting tables')
 if 'minecraft:impaling' not in non_treasure:error('Impaling must remain available in enchanting tables')

@@ -26,18 +26,6 @@
     "pvpplus:netherite_emerald_arrow",
     "pvpplus:netherite_diamond_arrow",
     "pvpplus:rose_gold_arrow",
-    "pvpplus:enderite_arrow",
-    {
-      "id": "pvpplusores:vibranium_arrow",
-      "required": false
-    },
-    {
-      "id": "pvpplusores:vulpus_arrow",
-      "required": false
-    },
-    {
-      "id": "pvpplusores:enderium_arrow",
-      "required": false
-    }
+    "pvpplus:enderite_arrow"
   ]
 }

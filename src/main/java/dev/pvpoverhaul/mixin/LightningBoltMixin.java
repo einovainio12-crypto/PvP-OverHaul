@@ -16,12 +16,12 @@ public abstract class LightningBoltMixin {
 
     @Redirect(method="tick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/LightningBolt;spawnFire(I)V"))
     private void pvp$doNotSetFire(LightningBolt bolt,int attempts) {
-        if(!bolt.getTags().contains(TridentCombat.SAFE_LIGHTNING_TAG))spawnFire(attempts);
+        if(!bolt.entityTags().contains(TridentCombat.SAFE_LIGHTNING_TAG))spawnFire(attempts);
     }
 
     @Redirect(method="tick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Entity;thunderHit(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LightningBolt;)V"))
     private void pvp$protectDroppedItems(Entity entity,ServerLevel level,LightningBolt bolt) {
-        if(bolt.getTags().contains(TridentCombat.SAFE_LIGHTNING_TAG)&&entity instanceof ItemEntity)return;
+        if(bolt.entityTags().contains(TridentCombat.SAFE_LIGHTNING_TAG)&&entity instanceof ItemEntity)return;
         entity.thunderHit(level,bolt);
     }
 }

@@ -4,11 +4,13 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -97,8 +99,9 @@ public final class TridentCombat {
     }
 
     private static void summonLightning(ServerLevel level,ThrownTrident projectile,Vec3 position) {
-        LightningBolt lightning=net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level,EntitySpawnReason.TRIGGERED);
-        if(lightning==null)return;
+        EntityType<? extends LightningBolt> lightningType =
+            (EntityType<? extends LightningBolt>)BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("lightning_bolt"));
+        LightningBolt lightning=new LightningBolt(lightningType,level);
         lightning.setPos(position);
         lightning.addTag(SAFE_LIGHTNING_TAG);
         if(projectile.getOwner() instanceof ServerPlayer player)lightning.setCause(player);

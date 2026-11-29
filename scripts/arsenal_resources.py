@@ -53,7 +53,7 @@ def extend(g):
   tag(ns,n+'_supported',[d['supported_items'],'#pvpplus:knives'] if n=='flame' else [d['supported_items'],'#pvpplus:storm_hammer']);d['supported_items']='#pvpplus:'+n+'_supported';write('data/minecraft/enchantment/'+n+'.json',d)
  punch={
   'anvil_cost':4,'description':{'translate':'enchantment.minecraft.punch'},
-  'effects':{'minecraft:knockback':[{'effect':{'type':'minecraft:add','value':linear(1,1)},
+  'effects':{'minecraft:knockback':[{'effect':{'type':'minecraft:add','value':g['linear'](1,1)},
    'requirements':{'type':'minecraft:entity_properties','entity':'direct_attacker',
     'predicate':{'minecraft:entity_type':'#pvpplus:punch_projectiles'}}}]},
   'max_cost':{'base':37,'per_level_above_first':20},'max_level':2,
