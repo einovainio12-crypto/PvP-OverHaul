@@ -20,7 +20,7 @@ public final class VanillaComponents {
             .add(Attributes.ENTITY_INTERACTION_RANGE,new AttributeModifier(PvpOverhaul.id("trident_reach"),1,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
             .build();
     }
-    public static AttackRange tridentAttackRange() { return new AttackRange(0,4,0,5,.3f,.5f); }
+    public static AttackRange tridentAttackRange() { return new AttackRange(0,5,0,6,.3f,.5f); }
     public static PiercingWeapon tridentPiercing() {
         return new PiercingWeapon(false,false,Optional.of(SoundEvents.SPEAR_ATTACK),Optional.of(SoundEvents.SPEAR_HIT));
     }

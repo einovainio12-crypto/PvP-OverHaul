@@ -33,7 +33,7 @@ public final class ArsenalChecks {
         check(soulFire.value().getSupportedItems().contains(hellfork.builtInRegistryHolder()),"Hellfork cannot take Soulfire");
         check(Items.TRIDENT.getDefaultInstance().get(DataComponents.PIERCING_WEAPON)!=null,"Trident is missing spear attacks");
         check(Items.TRIDENT.getDefaultInstance().get(DataComponents.ATTACK_ANIMATION).type()==net.minecraft.world.item.SwingAnimationType.STAB,"Trident attack should stab");
-        check(Items.TRIDENT.getDefaultInstance().get(DataComponents.ATTACK_RANGE).maxReach()==4,"Trident attack reach was not updated");
+        check(Items.TRIDENT.getDefaultInstance().get(DataComponents.ATTACK_RANGE).maxReach()==5,"Trident attack reach was not updated");
         check(ModItems.ARSENAL.size()==28,"Four weapon kinds across seven materials");
         var unique=new java.util.HashSet<>(WeaponEntities.TYPES.values());
         check(unique.size()==WeaponEntities.TYPES.size(),"Weapon types share a registry ID");
