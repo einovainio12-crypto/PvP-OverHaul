@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:trident",
-    "#minecraft:enchantable/trident",
     "#pvpplus:throwable_weapons",
     "#pvpplus:knives",
     "#pvpplus:arsenal",

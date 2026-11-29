@@ -38,12 +38,6 @@ download the JAR artifact. The regular JAR is named like
 - Loyalty-enchanted throwing knives return to their original slot and rejoin a
   matching stack when there is room.
 - Native spears, plus Throwable and Pole Jump enchantments
-- The Hellfork has lava-fueled Riptide, accepts Loyalty and Channeling, and can
-  receive Soulfire to burn hit targets with blue flames for lava's duration.
-- Tridents use spear-style piercing melee, deal extra damage and attack faster
-  underwater, and gain distance-based Impaling damage with accurate, faster throws.
-- Channeling has three weather-dependent levels; Riptide can combine with
-  Channeling, and the Storm Core hammer retains its dry-land Riptide launch.
 - Halberds, hammers, scythes and flails
 - Custom arrows, grappling arrows and a slingshot
 - Bows with Zoom, Target Lock and Dead Eye abilities

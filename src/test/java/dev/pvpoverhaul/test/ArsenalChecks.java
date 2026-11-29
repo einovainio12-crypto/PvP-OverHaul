@@ -15,25 +15,6 @@ public final class ArsenalChecks {
         Item hellfork=BuiltInRegistries.ITEM.getValue(PvpOverhaul.id("hellfork"));
         check(BuiltInRegistries.ITEM.getKey(hellfork).equals(PvpOverhaul.id("hellfork")),"Hellfork must use the PvP+ command namespace");
         check(ModItems.ALL.contains(hellfork),"Hellfork missing from the Combat creative tab items");
-        check(!ThrownItemVisual.usesItemModel(new ItemStack(hellfork)),"Hellfork projectiles should use the native trident model");
-        check(!ThrownItemVisual.usesItemModel(Items.TRIDENT.getDefaultInstance()),"Trident projectiles should use the native trident model");
-        ItemStack hellforkStack=new ItemStack(hellfork);
-        check(hellforkStack.get(DataComponents.ATTACK_ANIMATION).type()==net.minecraft.world.item.SwingAnimationType.STAB,"Hellfork attack should use the trident stab animation");
-        check(Enchantments.level(hellforkStack,"minecraft:riptide")==0,"Hellfork must not force Riptide");
-        var registry=provider.lookupOrThrow(Registries.ENCHANTMENT);
-        for(String name:new String[]{"minecraft:loyalty","minecraft:channeling"}){
-            var enchantment=registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,Identifier.parse(name)));
-            check(enchantment.value().getSupportedItems().contains(hellfork.builtInRegistryHolder()),"Hellfork cannot take "+name);
-        }
-        var channeling=registry.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.CHANNELING);
-        check(channeling.value().getMaxLevel()==3,"Channeling should have three levels");
-        var riptide=registry.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.RIPTIDE);
-        check(riptide.value().getSupportedItems().contains(hellfork.builtInRegistryHolder()),"Hellfork cannot take Riptide");
-        var soulFire=registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,PvpOverhaul.id("soul_fire")));
-        check(soulFire.value().getSupportedItems().contains(hellfork.builtInRegistryHolder()),"Hellfork cannot take Soulfire");
-        check(Items.TRIDENT.getDefaultInstance().get(DataComponents.PIERCING_WEAPON)!=null,"Trident is missing spear attacks");
-        check(Items.TRIDENT.getDefaultInstance().get(DataComponents.ATTACK_ANIMATION).type()==net.minecraft.world.item.SwingAnimationType.STAB,"Trident attack should stab");
-        check(Items.TRIDENT.getDefaultInstance().get(DataComponents.ATTACK_RANGE).maxReach()==5,"Trident attack reach was not updated");
         check(ModItems.ARSENAL.size()==28,"Four weapon kinds across seven materials");
         var unique=new java.util.HashSet<>(WeaponEntities.TYPES.values());
         check(unique.size()==WeaponEntities.TYPES.size(),"Weapon types share a registry ID");
@@ -44,6 +25,7 @@ public final class ArsenalChecks {
             check(Combat.thrownBaseDamage(s,8)>=3,"Missing thrown base damage");
         }
         for(Item item:new Item[]{Items.MACE,Items.IRON_AXE,Items.IRON_SWORD,Items.DIAMOND_SPEAR})check(WeaponEntities.TYPES.containsKey(item),"Missing native weapon entity");
+        var registry=provider.lookupOrThrow(Registries.ENCHANTMENT);
         var flame=registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,Identifier.withDefaultNamespace("flame")));
         for(Item item:ModItems.KNIVES.values())check(flame.value().getSupportedItems().contains(item.builtInRegistryHolder()),"Knife cannot take Flame");
         check(flame.value().getSupportedItems().contains(ModItems.STONE_KNIFE.builtInRegistryHolder()),"Stone knife Flame missing");

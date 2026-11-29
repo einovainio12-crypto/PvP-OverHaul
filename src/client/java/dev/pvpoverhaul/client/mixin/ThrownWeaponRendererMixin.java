@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
-/** Use synchronized item models for thrown weapons; tridents retain their native renderer. */
+/** Use the synchronized original item model; ordinary tridents retain their native renderer. */
 @Mixin(ThrownTridentRenderer.class)
 public abstract class ThrownWeaponRendererMixin extends EntityRenderer<ThrownTrident,ThrownTridentRenderState> {
     @Unique private ItemModelResolver pvp$resolver;
@@ -29,7 +29,6 @@ public abstract class ThrownWeaponRendererMixin extends EntityRenderer<ThrownTri
     private void pvp$itemModel(ThrownTrident entity,ThrownTridentRenderState state,float partialTicks,CallbackInfo ci) {
         if(state instanceof WeaponProjectileRenderState custom) {
             var stack=((ThrownItemVisual)entity).pvp$getVisualItem();custom.customWeapon=!stack.isEmpty();
-            custom.alignsWithFlightDirection=stack.getItem() instanceof net.minecraft.world.item.TridentItem;
             custom.modelPitchOffset=ThrownItemVisual.modelPitchOffset(stack);
             custom.modelScale=ThrownItemVisual.modelScale(stack);
             custom.spinDegrees=ThrownItemVisual.spins(stack) && (entity.isNoPhysics() || entity.getDeltaMovement().lengthSqr()>1e-5)?state.ageInTicks*36f:0;
@@ -39,8 +38,7 @@ public abstract class ThrownWeaponRendererMixin extends EntityRenderer<ThrownTri
     @Inject(method="submit(Lnet/minecraft/client/renderer/entity/state/ThrownTridentRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",at=@At("HEAD"),cancellable=true)
     private void pvp$renderWeapon(ThrownTridentRenderState state,PoseStack poses,SubmitNodeCollector collector,CameraRenderState camera,CallbackInfo ci) {
         if(!(state instanceof WeaponProjectileRenderState custom) || !custom.customWeapon) return;
-        float pitch=custom.alignsWithFlightDirection?-state.xRot-90:state.xRot+custom.modelPitchOffset;
-        poses.pushPose();poses.rotateDegrees(Axis.YP,state.yRot-90);poses.rotateDegrees(Axis.ZP,pitch+custom.spinDegrees);
+        poses.pushPose();poses.rotateDegrees(Axis.YP,state.yRot-90);poses.rotateDegrees(Axis.ZP,state.xRot+custom.modelPitchOffset+custom.spinDegrees);
         poses.scale(custom.modelScale,custom.modelScale,custom.modelScale);
         custom.weapon.submit(poses,collector,state.lightCoords,OverlayTexture.NO_OVERLAY,state.outlineColor);
         poses.popPose();super.submit(state,poses,collector,camera);ci.cancel();

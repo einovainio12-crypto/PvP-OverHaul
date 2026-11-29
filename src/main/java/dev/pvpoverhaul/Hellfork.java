@@ -13,7 +13,6 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.*;
@@ -21,39 +20,29 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.particles.ParticleTypes;
 
 public final class Hellfork extends TridentItem {
  private Hellfork(Properties properties){super(properties);}
  public static Item register(){
   var key=ResourceKey.create(Registries.ITEM,PvpOverhaul.id("hellfork"));
   var fork=Registry.register(BuiltInRegistries.ITEM,key,new Hellfork(new Properties().setId(key).rarity(Rarity.EPIC)
-   .durability(250).fireResistant().enchantable(1).attributes(VanillaComponents.tridentAttributes())
-   .component(DataComponents.TOOL,createToolProperties()).component(DataComponents.WEAPON,new Weapon(1))
-   .component(DataComponents.ATTACK_RANGE,VanillaComponents.tridentAttackRange())
-   .component(DataComponents.PIERCING_WEAPON,VanillaComponents.tridentPiercing())
-   .component(DataComponents.ATTACK_ANIMATION,VanillaComponents.tridentSwing())));
+   .delayedComponent(DataComponents.ENCHANTMENTS,lookup->{
+    var e=new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+    e.upgrade(lookup.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.RIPTIDE),3);return e.toImmutable();})
+   .durability(250).fireResistant().enchantable(1).attributes(createAttributes()).component(DataComponents.TOOL,createToolProperties()).component(DataComponents.WEAPON,new Weapon(1))));
   ServerLivingEntityEvents.ALLOW_DAMAGE.register((mob,source,amount)->!(source.is(DamageTypeTags.IS_FIRE)
    && (mob.getMainHandItem().is(fork)||mob.getOffhandItem().is(fork))));
-  ServerLivingEntityEvents.AFTER_DAMAGE.register((mob,source,baseDamage,damageTaken,blocked)->{
-   if(!(mob.level() instanceof ServerLevel level)||damageTaken<=0||blocked)return;
-   ItemStack weapon=ItemStack.EMPTY;
-   if(source.getDirectEntity() instanceof ThrownTrident trident)weapon=trident.getPickupItemStackOrigin();
-   else if(source.getEntity() instanceof LivingEntity attacker){
-    if(attacker.getMainHandItem().is(fork))weapon=attacker.getMainHandItem();
-    else if(attacker.getOffhandItem().is(fork))weapon=attacker.getOffhandItem();
-   }
-   if(!weapon.is(fork)||Enchantments.level(weapon,"pvpplus:soul_fire")<=0)return;
-   mob.igniteForSeconds(15);
-   level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),12,.35,.4,.35,.02);
-  });
   var bastions=Set.of(BuiltInLootTables.BASTION_TREASURE,BuiltInLootTables.BASTION_OTHER,BuiltInLootTables.BASTION_BRIDGE,BuiltInLootTables.BASTION_HOGLIN_STABLE);
   LootTableEvents.MODIFY.register((id,table,source,registries)->{
    if(source.isBuiltin() && bastions.contains(id))table.withPool(LootPool.lootPool().setRolls(Holder.direct(new ConstantValue(1)))
     .when(Holder.direct(LootItemRandomChanceCondition.randomChance(.02f).build())).add(LootItem.lootTableItem(fork)));
   });
   return fork;
+ }
+ @Override public void inventoryTick(ItemStack stack,net.minecraft.server.level.ServerLevel level,Entity owner,EquipmentSlot slot){
+  super.inventoryTick(stack,level,owner,slot);
+  var r=level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.RIPTIDE);
+  if(stack.getEnchantments().getLevel(r)<3)stack.enchant(r,3);
  }
  private static boolean fueled(Player p){return p.isInLava()||p.getOffhandItem().is(Items.LAVA_BUCKET);}
  @Override public InteractionResult use(Level world,Player p,InteractionHand hand){

@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 public interface ThrownItemVisual {
     ItemStack pvp$getVisualItem();
     static float modelPitchOffset(ItemStack stack) {
-        // Spear sprites point upper-left; knives/axes point upper-right.
+        // Native spear sprites point upper-left; knives/axes point upper-right.
         return ModItems.isSpear(stack)||isHalberd(stack)?-135f:-45f;
     }
     static boolean usesItemModel(ItemStack stack) {
