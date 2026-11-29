@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
-/** Use the synchronized original item model; ordinary tridents retain their native renderer. */
+/** Use synchronized item models for thrown weapons; tridents retain their native renderer. */
 @Mixin(ThrownTridentRenderer.class)
 public abstract class ThrownWeaponRendererMixin extends EntityRenderer<ThrownTrident,ThrownTridentRenderState> {
     @Unique private ItemModelResolver pvp$resolver;

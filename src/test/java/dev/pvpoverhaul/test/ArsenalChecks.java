@@ -15,7 +15,10 @@ public final class ArsenalChecks {
         Item hellfork=BuiltInRegistries.ITEM.getValue(PvpOverhaul.id("hellfork"));
         check(BuiltInRegistries.ITEM.getKey(hellfork).equals(PvpOverhaul.id("hellfork")),"Hellfork must use the PvP+ command namespace");
         check(ModItems.ALL.contains(hellfork),"Hellfork missing from the Combat creative tab items");
+        check(!ThrownItemVisual.usesItemModel(new ItemStack(hellfork)),"Hellfork projectiles should use the native trident model");
+        check(!ThrownItemVisual.usesItemModel(Items.TRIDENT.getDefaultInstance()),"Trident projectiles should use the native trident model");
         ItemStack hellforkStack=new ItemStack(hellfork);
+        check(hellforkStack.get(DataComponents.ATTACK_ANIMATION).type()==net.minecraft.world.item.SwingAnimationType.STAB,"Hellfork attack should use the trident stab animation");
         check(Enchantments.level(hellforkStack,"minecraft:riptide")==0,"Hellfork must not force Riptide");
         var registry=provider.lookupOrThrow(Registries.ENCHANTMENT);
         for(String name:new String[]{"minecraft:loyalty","minecraft:channeling"}){

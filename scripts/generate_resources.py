@@ -8,8 +8,6 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]/'src/main/resources'
 # Remove retired resources even when uploaded over an older repository.
 for obsolete in json.loads((pathlib.Path(__file__).parent/'obsolete_resources.json').read_text()):
  (ROOT/obsolete).unlink(missing_ok=True)
-from retire_native_rose import cleanup
-cleanup(ROOT)
 MOD='pvpplus' 
 TIERS=['wood','copper','iron','gold','diamond','netherite']
 MATERIAL=['#minecraft:planks','minecraft:copper_ingot','minecraft:iron_ingot','minecraft:gold_ingot','minecraft:diamond','minecraft:netherite_ingot']
