@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 public interface ThrownItemVisual {
     ItemStack pvp$getVisualItem();
     static float modelPitchOffset(ItemStack stack) {
-        // Native spear sprites point upper-left; knives/axes point upper-right.
-        return stack.getItem() instanceof net.minecraft.world.item.TridentItem||ModItems.isSpear(stack)||isHalberd(stack)?-135f:-45f;
+        // Spear sprites point upper-left; knives/axes point upper-right.
+        return ModItems.isSpear(stack)||isHalberd(stack)?-135f:-45f;
     }
     static boolean usesItemModel(ItemStack stack) {
         return !stack.isEmpty() && (stack.getItem() instanceof net.minecraft.world.item.TridentItem
